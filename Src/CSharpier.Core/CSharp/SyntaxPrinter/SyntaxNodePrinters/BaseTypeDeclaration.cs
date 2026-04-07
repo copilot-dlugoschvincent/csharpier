@@ -54,10 +54,10 @@ internal static class BaseTypeDeclaration
                 keyword = recordDeclarationSyntax.ClassOrStructKeyword;
                 parameterList = recordDeclarationSyntax.ParameterList;
             }
-            else if (node is ExtensionDeclarationSyntax extensionDeclarationSyntax)
+            else if (IsExtensionDeclaration(node))
             {
-                keyword = extensionDeclarationSyntax.Keyword;
-                parameterList = extensionDeclarationSyntax.ParameterList;
+                keyword = GetExtensionProperty<SyntaxToken>(node, "Keyword");
+                parameterList = GetExtensionProperty<ParameterListSyntax?>(node, "ParameterList");
             }
 
             semicolonToken = typeDeclarationSyntax.SemicolonToken;
@@ -98,7 +98,7 @@ internal static class BaseTypeDeclaration
 
         if (keyword != null)
         {
-            if (node is ExtensionDeclarationSyntax)
+            if (IsExtensionDeclaration(node))
             {
                 docs.Add(Token.Print(keyword.Value, context));
             }
@@ -186,4 +186,14 @@ internal static class BaseTypeDeclaration
 
         return Doc.Concat(docs);
     }
+
+    private static bool IsExtensionDeclaration(BaseTypeDeclarationSyntax node) =>
+        node.IsKind(SyntaxKind.ExtensionDeclaration);
+
+    private static T GetExtensionProperty<T>(BaseTypeDeclarationSyntax node, string propertyName) =>
+        node.GetType().GetProperty(propertyName)?.GetValue(node) is T value
+            ? value
+            : throw new InvalidOperationException(
+                $"Expected extension declaration node to expose a '{propertyName}' property."
+            );
 }

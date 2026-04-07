@@ -133,4 +133,31 @@ var someVariable =   someValue;
 
         result.Code.Should().Be("public class ClassName { }" + lineEnding);
     }
+
+    [Test]
+    public void Format_Should_Handle_Extension_Declarations_With_SyntaxTree()
+    {
+        var code = """
+            public static class Extensions { extension(string text) { public int WordCount() => 0; } }
+            """;
+        var syntaxTree = CSharpSyntaxTree.ParseText(
+            code,
+            new CSharpParseOptions(LanguageVersion.Preview)
+        );
+        var result = CSharpFormatter.Format(syntaxTree);
+
+        result.Code.Should().Be(
+            """
+            public static class Extensions
+            {
+                extension(string text)
+                {
+                    public int WordCount() => 0;
+                }
+            }
+            """
+                + "\n"
+        );
+        result.CompilationErrors.Should().BeEmpty();
+    }
 }
