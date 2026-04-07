@@ -1000,6 +1000,27 @@ var someValue = $"""
         result.Should().BeEmpty();
     }
 
+    [Test]
+    public void ExtensionDeclaration_Whitespace_Differences_Are_Equal()
+    {
+        var left = """
+            public static class Extensions
+            {
+                extension(string text)
+                {
+                    public int WordCount() => 0;
+                }
+            }
+            """;
+        var right = """
+            public static class Extensions { extension(string text) { public int WordCount() => 0; } }
+            """;
+
+        var result = CompareSource(left, right);
+
+        result.Should().BeEmpty();
+    }
+
     private static void ResultShouldBe(string actual, string expected)
     {
         actual.ReplaceLineEndings().Should().Be(expected.ReplaceLineEndings());

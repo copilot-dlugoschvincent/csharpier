@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using CSharpier.Core;
 using CSharpier.Core.CSharp;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace CSharpier.Tests.CSharp;
@@ -132,5 +133,52 @@ var someVariable =   someValue;
         var result = CSharpFormatter.Format(syntaxTree);
 
         result.Code.Should().Be("public class ClassName { }" + lineEnding);
+    }
+
+    [Test]
+    public void Format_Should_Handle_Extension_Declarations_With_SyntaxTree()
+    {
+        var code = """
+            public static class Extensions { extension(string text) { public int WordCount() => 0; } }
+            """;
+        var syntaxTree = CSharpSyntaxTree.ParseText(
+            code,
+            new CSharpParseOptions(LanguageVersion.Preview)
+        );
+        var result = CSharpFormatter.Format(syntaxTree);
+
+        result.Code.Should().Be(
+            """
+            public static class Extensions
+            {
+                extension(string text)
+                {
+                    public int WordCount() => 0;
+                }
+            }
+            """
+                + "\n"
+        );
+        result.CompilationErrors.Should().BeEmpty();
+    }
+
+    [Test]
+    public void Format_Should_Write_AST_For_Extension_Declarations()
+    {
+        var code = """
+            public static class Extensions { extension(string text) { public int WordCount() => 0; } }
+            """;
+        var result = CSharpFormatter
+            .FormatAsync(
+                code,
+                new PrinterOptions(Formatter.CSharp) { IncludeAST = true },
+                SourceCodeKind.Regular,
+                default
+            )
+            .Result;
+
+        result.AST.Should().Contain("\"kind\": \"ExtensionBlockDeclaration\"");
+        result.AST.Should().Contain("\"parameterList\"");
+        result.CompilationErrors.Should().BeEmpty();
     }
 }
