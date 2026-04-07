@@ -14,6 +14,7 @@ public static class CSharpFormatter
 
     public static CodeFormatterResult Format(string code, CodeFormatterOptions? options = null)
     {
+        RoslynCompatibility.ThrowIfUnsupported();
         return FormatAsync(code, options).Result;
     }
 
@@ -23,6 +24,7 @@ public static class CSharpFormatter
         CancellationToken cancellationToken = default
     )
     {
+        RoslynCompatibility.ThrowIfUnsupported();
         return FormatAsync(code, (options ?? new()).ToPrinterOptions(), cancellationToken);
     }
 
@@ -31,6 +33,7 @@ public static class CSharpFormatter
         CodeFormatterOptions? options = null
     )
     {
+        RoslynCompatibility.ThrowIfUnsupported();
         return FormatAsync(syntaxTree, options).Result;
     }
 
@@ -40,6 +43,7 @@ public static class CSharpFormatter
         CancellationToken cancellationToken = default
     )
     {
+        RoslynCompatibility.ThrowIfUnsupported();
         return FormatAsync(
             syntaxTree,
             (options ?? new()).ToPrinterOptions(),

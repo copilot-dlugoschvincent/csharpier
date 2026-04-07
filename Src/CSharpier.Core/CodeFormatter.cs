@@ -12,6 +12,14 @@ internal static class CodeFormatter
         CancellationToken cancellationToken
     )
     {
+        if (
+            options.Formatter is Formatter.CSharp or Formatter.CSharpScript
+            && RoslynCompatibility.GetUnsupportedVersionMessage() is { } message
+        )
+        {
+            return new CodeFormatterResult { FailureMessage = message };
+        }
+
         return options.Formatter switch
         {
             Formatter.CSharp => await CSharpFormatter.FormatAsync(
